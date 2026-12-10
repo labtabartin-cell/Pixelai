@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>نقاش پیکسلی هوشمند</title>
+<meta name="claude:search" content="مولد نقاشی پیکسلی ۳۲ در ۳۲ با مدل VAE شرطی که با TensorFlow.js داخل مرورگر روی GPU یا CPU آموزش می‌بیند. نمونه‌های نام‌دار آماده مثل قلب و ستاره دارد، ویرایشگر برای کشیدن نمونه‌ی خودتان، ساخت آزاد یا با درخواست اسم، و ذخیره و بارگذاری مدل به صورت فایل.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+<style>
+:root{--bg:#eef1f5;--panel:#fff;--ink:#1b2340;--muted:#5b6482;--line:#cfd5e3;--accent:#2f4bd8;--accent-ink:#fff;--chk:#d9dde8;
+ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11141f;--panel:#1a1f2e;--ink:#e8ebf7;--muted:#9aa3c4;--line:#2c3350;--accent:#7f95ff;--accent-ink:#0d1226;--chk:#2a3048}}
+:root[data-theme="dark"]{--bg:#11141f;--panel:#1a1f2e;--ink:#e8ebf7;--muted:#9aa3c4;--line:#2c3350;--accent:#7f95ff;--accent-ink:#0d1226;--chk:#2a3048}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Vazirmatn",Tahoma,system-ui,sans-serif;line-height:1.7}
+main{max-width:480px;margin:0 auto;padding:24px 16px 100px}
+h1{font-size:1.5rem;font-weight:800;margin:0}
+h2{font-size:1.05rem;margin:0 0 10px;font-weight:800}
+.sub,.muted{color:var(--muted);font-size:.9rem;margin:0}
+.card{background:var(--panel);border:2px solid var(--ink);padding:16px;box-shadow:5px 5px 0 var(--ink);margin-top:18px;display:none}.card.on{display:block}
+.badge{display:inline-block;border:2px solid var(--ink);padding:0 10px;font-weight:600;font-size:.9rem}
+.bar{height:14px;border:2px solid var(--ink);margin:12px 0 8px;background:var(--bg)}
+.bar i{display:block;height:100%;width:0;background:var(--accent)}
+.row{display:flex;gap:8px;margin:12px 0 0;flex-wrap:wrap;align-items:center}
+button,input[type=text],textarea{font:inherit;color:var(--ink);background:var(--panel);border:2px solid var(--ink);padding:7px 12px;border-radius:0}
+button{cursor:pointer;flex:1 1 auto}
+button.primary,button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600}
+button:active{transform:translate(2px,2px)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input[type=text]{flex:2 1 140px;min-width:0}
+textarea{width:100%;height:70px;font-size:.7rem;direction:ltr;margin-top:10px}
+label.chk{display:flex;align-items:center;gap:8px;margin-top:10px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
+.grid{display:grid;gap:8px}.g4{grid-template-columns:repeat(4,1fr)}.g6{grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+canvas{display:block;width:100%;aspect-ratio:1;image-rendering:pixelated;image-rendering:crisp-edges;background:repeating-conic-gradient(var(--chk) 0 25%,var(--panel) 0 50%) 0 0/12.5% 12.5%;border:1px solid var(--line)}
+figure{margin:0;text-align:center}figcaption{font-size:.7rem;color:var(--muted);min-height:1.3em;line-height:1.3}
+#ed{touch-action:none;cursor:crosshair;border:2px solid var(--ink);margin-top:10px}
+.pal{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.pal button{flex:none;width:26px;height:26px;padding:0;border:2px solid var(--ink)}
+.pal button[aria-pressed="true"]{outline:3px solid var(--accent);outline-offset:1px}
+.pal input[type=color]{width:34px;height:30px;padding:0;border:2px solid var(--ink);background:none}
+.warn{color:#c2410c;font-size:.85rem;margin:8px 0 0}
+.tp{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;height:5px;background:var(--line);z-index:20;direction:rtl}.tp i{display:block;height:100%;width:0;background:var(--accent)}
+.nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--panel);border-top:2px solid var(--ink);padding-bottom:env(safe-area-inset-bottom,0px);z-index:20}
+.nav button{border:0;border-radius:0;background:none;color:var(--muted);padding:8px 4px;display:flex;flex-direction:column;align-items:center;font-size:.8rem;line-height:1.4}
+.nav button span{font-size:1.35rem}
+.nav button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.confirm{border:2px solid #c2410c;padding:12px;margin-top:12px}.confirm p{margin:0;font-weight:600}
+#out{grid-template-columns:repeat(3,1fr)}#out figcaption{font-size:.8rem}
+</style>
+</head>
+<body>
+<main>
+  <div class="tp"><i id="tp"></i></div>
+  <h1>نقاش پیکسلی هوشمند</h1>
+  <p class="sub">مدل ۳۲×۳۲ که اسم را می‌فهمد، با نمونه‌های شما هم یاد می‌گیرد.</p>
+
+  <section class="card" data-tab="train">
+    <h2>آموزش مدل</h2>
+    <span class="badge" id="be">آماده‌سازی…</span>
+    <div class="bar"><i id="pb"></i></div>
+    <p class="muted" id="st">&nbsp;</p>
+    <div class="row"><button class="primary" id="tg">توقف</button><button id="rs">آموزش از اول</button></div>
+    <div class="confirm" id="cf" hidden role="alertdialog" aria-labelledby="cft"><p id="cft">آیا مطمئنید؟ مدل فعلی پاک می‌شود و آموزش از صفر شروع می‌شود.</p><div class="row"><button id="cy" class="primary">بله، از اول</button><button id="cn">خیر</button></div></div>
+    <p class="muted" style="margin-top:8px">روی GPU چند دقیقه کافی است. روی CPU خیلی کندتر است؛ هر زمان خواستید توقف بزنید و نتیجه را ببینید.</p>
+  </section>
+
+  <section class="card on" data-tab="make">
+    <h2>ساخت تصویر</h2>
+    <div class="row" style="margin-top:0"><button id="mf" aria-pressed="true">ساخت آزاد</button><button id="mr" aria-pressed="false">با درخواست</button></div>
+    <div class="row" id="rqrow" hidden><input type="text" id="rq" list="dl" placeholder="مثلاً قلب" aria-label="اسم چیزی که می‌خواهید"><datalist id="dl"></datalist></div>
+    <div class="row"><button class="primary" id="gn">بساز</button></div>
+    <label class="chk"><input type="checkbox" id="snap" checked> رنگ‌های پیکسلی و تیز</label>
+    <p class="warn" id="gm" hidden></p>
+    <div class="grid g4" id="out" style="margin-top:12px"></div>
+  </section>
+
+  <section class="card" data-tab="draw">
+    <h2>نقاشی کنید و به مدل یاد بدهید</h2>
+    <canvas id="ed" width="32" height="32" aria-label="بوم نقاشی ۳۲ در ۳۲"></canvas>
+    <div class="row"><button id="pen" aria-pressed="true">قلم</button><button id="era" aria-pressed="false">پاک‌کن</button><button id="fil" aria-pressed="false">پر کردن</button><button id="cl">بوم خالی</button></div>
+    <div class="pal" id="pal"></div>
+    <div class="row"><input type="text" id="nm" list="dl" placeholder="اسم نقاشی، مثلاً گربه" aria-label="اسم نقاشی"><button class="primary" id="sv">ذخیره نمونه</button></div>
+    <p class="muted" id="sm" style="margin-top:8px">برای هر اسم حداقل ۲ نمونه بکشید، وگرنه در آموزش وارد نمی‌شود.</p>
+    <div class="grid g4" id="ul" style="margin-top:10px"></div>
+    <div class="row" id="delrow" hidden><button id="del">حذف نمونه‌ی انتخاب‌شده</button></div>
+  </section>
+
+  <section class="card" data-tab="train">
+    <h2>ذخیره و بارگذاری مدل</h2>
+    <div class="row" style="margin-top:0"><button id="ex">ذخیره فایل</button><button id="cp">کپی متن</button></div>
+    <div class="row"><input type="file" id="up" accept=".json,application/json" aria-label="بارگذاری فایل مدل"><button id="im">بارگذاری از متن</button></div>
+    <textarea id="tx" placeholder="اینجا متن مدل می‌آید یا متن را بچسبانید" aria-label="متن مدل"></textarea>
+    <p class="muted" id="mm" style="margin-top:8px">فایل شامل وزن‌های مدل، اسم‌ها و نقاشی‌های شماست و به صورت خودکار هم در همین مرورگر نگه داشته می‌شود.</p>
+  </section>
+
+  <section class="card on" data-tab="make">
+    <h2>اسم‌های آماده؛ روی هر کدام بزنید تا ساخته شود</h2>
+    <div class="grid g6" id="bi"></div>
+  </section>
+</main>
+<nav class="nav" id="nav"><button data-t="make" aria-pressed="true"><span>🎨</span>ساخت</button><button data-t="draw" aria-pressed="false"><span>✏️</span>نقاشی</button><button data-t="train" aria-pressed="false"><span>🧠</span>آموزش و مدل</button></nav>
+
+<script>
+const S=32,D=S*S*4,Z=24,H=96,CM=64,hyp=Math.hypot,$=s=>document.querySelector(s);
+const R=(a,b)=>a+Math.random()*(b-a),P=a=>a[Math.floor(Math.random()*a.length)];
+const mix=(c,t)=>c.map(v=>Math.max(0,Math.min(255,v*t))),W=[245,245,245],DK=[25,25,40];
+// ---------- built-in named generators ----------
+const GEN={
+'قلب':()=>{const c=P([[224,60,60],[240,100,170],[170,70,210],[60,120,224]]),s=R(.85,1.05);return(x,y)=>{x/=s;y/=s;const X=x*1.3,Y=-y*1.3+.1,a=X*X+Y*Y-1;if(a*a*a-X*X*Y*Y*Y>0)return null;return hyp(x+.45,y+.4)<.14?W:x+y>.3?mix(c,.75):c}},
+'ستاره':()=>{const c=P([[255,210,60],[255,150,40],[120,220,240],[240,240,120]]),s=R(.85,1.05),r=R(-.3,.3);return(x,y)=>{x/=s;y/=s;const a=Math.atan2(y,x)+1.5708+r,m=((a%1.2566)+1.2566)%1.2566,t=Math.abs(m/1.2566*2-1);return hyp(x,y)<=.4+.58*t?(x<0?c:mix(c,.8)):null}},
+'درخت':()=>{const g=P([[50,170,70],[40,150,110],[110,170,40],[200,110,50]]),s=R(.85,1.05);return(x,y)=>{x/=s;y/=s;if(Math.abs(x)<.13&&y>.15&&y<.85)return[130,85,40];if(hyp(x,y+.3)<.6||hyp(x+.35,y)<.4||hyp(x-.35,y)<.4)return hyp(x+.2,y+.45)<.18?mix(g,1.35):y>0?mix(g,.8):g;return null}},
+'خانه':()=>{const w=P([[230,200,150],[200,200,210],[240,170,120]]),r=P([[200,60,60],[90,90,170],[130,90,50]]);return(x,y)=>{if(y>=-.1&&y<.8&&Math.abs(x)<.6){if(Math.abs(x)<.15&&y>.35)return[110,70,30];if(Math.abs(Math.abs(x)-.38)<.1&&Math.abs(y-.15)<.12)return[150,220,240];return w}if(y<-.1&&y>-.8&&Math.abs(x)<.75*(y+.8)/.7)return r;return null}},
+'قارچ':()=>{const c=P([[224,60,60],[170,70,210],[255,150,40]]);return(x,y)=>{if(y<.15&&x*x/.72+(y-.15)*(y-.15)/.5<=1)return[[-.4,-.3],[.2,-.4],[.45,-.05],[-.1,0]].some(([a,b])=>hyp(x-a,y-b)<.12)?W:c;if(y>=.15&&y<.8&&Math.abs(x)<.25)return[240,225,190];return null}},
+'ماهی':()=>{const c=P([[255,150,40],[60,150,230],[230,80,120],[100,200,100]]);return(x,y)=>{if(hyp(x+.38,y+.08)<.09)return DK;if(hyp((x+.1)/.62,y/.38)<1)return y>.15?mix(c,1.25):c;if(x>.4&&x<.95&&Math.abs(y)<=(x-.35)*.8)return mix(c,.8);return null}},
+'شمشیر':()=>{const g=P([[210,215,230],[150,220,240],[230,200,120]]);return(x,y)=>{const a=(x-y)/1.414,b=(x+y)/1.414;if(a>-.1&&a<.95&&Math.abs(b)<.12*(a>.7?(.95-a)/.25:1))return b>0?mix(g,.8):g;if(a>-.25&&a<=-.1&&Math.abs(b)<.4)return[230,190,60];if(a>-.75&&a<=-.25&&Math.abs(b)<.08)return[130,85,40];if(hyp(a+.85,b)<.13)return[230,190,60];return null}},
+'الماس':()=>{const c=P([[60,200,230],[240,90,170],[80,210,100],[170,100,240]]);return(x,y)=>{if(Math.abs(x)/.8+Math.abs(y)/.9>1)return null;if(y<-.25)return x<0?mix(c,1.3):c;return x>0?mix(c,.7):mix(c,.9)}},
+'گل':()=>{const p=P([[240,100,170],[224,60,60],[110,150,250],[245,245,245],[255,170,40]]);return(x,y)=>{y+=.2;if(hyp(x,y)<.2)return[255,210,60];for(let i=0;i<5;i++){const a=i*1.2566-1.5708;if(hyp(x-Math.cos(a)*.5,y-Math.sin(a)*.5)<.3)return p}if(Math.abs(x)<.06&&y>.5&&y<1.1||hyp(x-.25,y-.85)<.2)return[50,150,60];return null}},
+'جمجمه':()=>{const t=P([[240,240,235],[220,225,210],[200,210,230]]);return(x,y)=>{y+=.1;if(hyp(x,y+.15)<.6||Math.abs(x)<.35&&y>-.15&&y<.55){if(hyp(x+.25,y+.05)<.16||hyp(x-.25,y+.05)<.16||hyp(x,y-.2)<.07)return DK;return t}return null}},
+'ابر':()=>{const c=P([[245,245,250],[200,210,225],[150,160,185]]);return(x,y)=>{if(hyp(x+.42,y-.1)<.32||hyp(x,y+.1)<.45||hyp(x-.45,y-.1)<.3||Math.abs(x)<.45&&y>.1&&y<.42)return y>.2?mix(c,.85):c;return null}},
+'کلید':()=>{const g=P([[240,200,60],[200,200,210],[220,140,70]]);return(x,y)=>{const d=hyp(x+.5,y);if(d<.36&&d>.15)return g;if(Math.abs(y)<.08&&x>-.2&&x<.9)return mix(g,.85);if(x>.55&&x<.7&&y>=.08&&y<.38||x>.78&&x<.9&&y>=.08&&y<.3)return mix(g,.85);return null}}};
+Object.assign(GEN,{
+'خورشید':()=>{const c=P([[255,210,50],[255,170,40]]);return(x,y)=>{const r=hyp(x,y);if(r<.45)return hyp(x+.15,y+.15)<.12?[255,245,180]:c;return r>.55&&r<.92&&Math.cos(8*Math.atan2(y,x))>.55?mix(c,.9):null}},
+'ماه':()=>{const c=P([[250,230,130],[235,235,245]]);return(x,y)=>hyp(x,y)<.72&&hyp(x-.35,y-.1)>.58?(x<-.3?c:mix(c,.9)):null},
+'قطره':()=>{const c=P([[60,150,240],[80,200,230],[120,110,230]]);return(x,y)=>{const t=(y>-.05&&hyp(x,y-.25)<.55)||(y<=-.05&&y>-.85&&Math.abs(x)<.55*(y+.85)/.8);return t?(hyp(x+.2,y-.1)<.12?W:c):null}},
+'سیب':()=>{const c=P([[220,50,50],[130,200,60],[240,200,60]]);return(x,y)=>{if(Math.abs(x-.02)<.05&&y>-.75&&y<-.4)return[130,85,40];if(hyp(x-.25,y+.55)<.16&&y<-.4)return[60,170,70];if(hyp(x,y-.1)<.62&&hyp(x,y+.58)>=.14)return hyp(x+.3,y+.05)<.13?mix(c,1.4):c;return null}},
+'هویج':()=>{const c=P([[240,130,30],[240,160,40]]);return(x,y)=>{if(y>-.4&&y<.9&&Math.abs(x)<.32*(.9-y)/1.3)return c;if(y<=-.4&&y>-.95&&Math.abs(x)<.3*(-.4-y)/.55+.06)return[60,170,70];return null}},
+'تاج':()=>{const c=P([[250,200,50],[220,200,230]]);return(x,y)=>{const t=-.15-.5*(.5+.5*Math.cos(x*10.47));if(Math.abs(x)<.75&&y>t&&y<.45)return hyp(x,y-.2)<.09||hyp(Math.abs(x)-.5,y-.2)<.07?[220,50,70]:y>.3?mix(c,.8):c;return null}},
+'فنجان':()=>{const c=P([[240,240,245],[90,150,230],[230,100,110]]);return(x,y)=>{const d=hyp(x-.6,y-.1);if(d<.32&&d>.15&&x>.48)return c;if(Math.abs(x)<.52&&y>-.3&&y<.6&&hyp(x,y-.1)<.8)return y<-.12?[110,70,40]:(x>.25?mix(c,.85):c);return null}},
+'کتاب':()=>{const c=P([[200,60,60],[60,100,200],[60,150,90],[130,80,170]]);return(x,y)=>{if(Math.abs(x)>=.7||Math.abs(y)>=.6)return null;if(x<-.5)return mix(c,.7);if(Math.abs(y)>.5||x>.62)return c;return (y+.5)*7%1<.2?[190,185,170]:[245,240,220]}},
+'ماشین':()=>{const c=P([[220,50,50],[60,120,220],[240,190,40],[70,170,90]]);return(x,y)=>{const w=hyp(Math.abs(x)-.45,y-.4);if(w<.2)return w<.08?[170,170,180]:[35,35,45];if(Math.abs(x)<.8&&y>0&&y<.42)return y<.1?mix(c,1.2):c;if(y>-.35&&y<=0&&Math.abs(x)<.52+y*.35)return Math.abs(x)<.4&&y<-.05&&Math.abs(x)>.03?[150,215,240]:c;return null}},
+'قایق':()=>{const c=P([[200,70,60],[70,110,200],[130,90,50]]);return(x,y)=>{if(y>.2&&y<.6&&Math.abs(x)<.85-(y-.2))return c;if(Math.abs(x-.02)<.04&&y>-.85&&y<=.2)return[110,75,40];if(x>.06&&y>-.8&&y<.12&&x<.7*(y+.8)/.92)return W;if(x<-.06&&y>-.3&&y<.12&&x>-.5*(y+.3)/.42)return[235,235,200];return null}},
+'موشک':()=>(x,y)=>{if(hyp(x/.32,(y+.1)/.8)<1)return hyp(x,y+.2)<.13?[120,200,250]:y<-.45?[220,60,60]:(x>.12?[190,195,205]:W);if(Math.abs(x)>.28&&Math.abs(x)<.58&&y>.15&&y<.6&&Math.abs(x)-.28<(y-.15)*.7)return[220,60,60];if(y>.65&&y<.95&&Math.abs(x)<.16*(.95-y)/.3)return[255,170,40];return null},
+'پروانه':()=>{const c=P([[240,110,60],[170,90,230],[70,170,240],[240,200,60]]);return(x,y)=>{const a=Math.abs(x);if(a<.07&&Math.abs(y)<.6)return DK;if(hyp(a-.4,y+.25)<.42||hyp(a-.3,y-.35)<.3)return hyp(a-.4,y+.25)<.15?W:c;return null}},
+'گربه':()=>{const c=P([[240,150,60],[150,150,160],[60,60,70],[230,220,200]]);return(x,y)=>{y+=.05;if(hyp(x,y)<.6||y>-.85&&y<-.3&&Math.abs(Math.abs(x)-.4)<.27*(y+.85)/.55){if(hyp(Math.abs(x)-.25,y+.05)<.09)return[90,200,110];if(hyp(x,y-.18)<.07)return[240,130,150];return c}return null}},
+'ربات':()=>{const c=P([[170,180,195],[200,170,120],[120,200,170]]);return(x,y)=>{if(Math.abs(x)<.04&&y>-.9&&y<-.55||hyp(x,y+.9)<.1)return[220,60,60];if(Math.abs(x)<.58&&Math.abs(y+.05)<.5){if(Math.abs(Math.abs(x)-.27)<.14&&Math.abs(y+.15)<.12)return[100,230,240];if(Math.abs(x)<.3&&y>.15&&y<.27)return DK;return x>.3?mix(c,.8):c}return null}},
+'بمب':()=>(x,y)=>{if(hyp(x,y-.15)<.6)return hyp(x+.22,y+.05)<.13?[150,150,170]:[35,35,50];if(x>.15&&x<.38&&y>-.7&&y<-.4)return[150,100,50];if(hyp(x-.42,y+.72)<.12)return[255,200,50];return null},
+'شمع':()=>{const c=P([[240,230,200],[230,120,150],[120,170,240]]);return(x,y)=>{if(hyp(x/.15,(y+.4)/.3)<1)return hyp(x/.07,(y+.35)/.15)<1?[255,240,150]:[255,150,40];if(Math.abs(x)<.2&&y>-.1&&y<.75)return x>.08?mix(c,.85):c;if(Math.abs(x)<.025&&y>-.12&&y<-.05)return DK;return null}},
+'سکه':()=>{const c=P([[250,200,50],[200,200,215],[220,140,70]]);return(x,y)=>{const r=hyp(x,y);if(r>.72)return null;if(r>.58)return mix(c,1.15);if(Math.abs(x)<.06&&Math.abs(y)<.3||Math.abs(y)<.06&&Math.abs(x)<.3)return mix(c,.7);return mix(c,.9)}},
+'بادکنک':()=>{const c=P([[230,60,70],[60,140,230],[250,190,50],[170,80,220]]);return(x,y)=>{y+=.2;if(hyp(x/.5,y/.62)<1)return hyp(x+.2,y+.2)<.12?W:c;if(Math.abs(x)<.025&&y>.6&&y<1.15)return[90,90,100];if(y>.58&&y<.72&&Math.abs(x)<.1)return mix(c,.8);return null}},
+'پک‌من':()=>(x,y)=>{if(hyp(x,y)>.7||x>0&&Math.abs(y)<x*.6)return null;return hyp(x-.05,y+.38)<.09?DK:[250,210,40]},
+'بستنی':()=>{const c=P([[250,170,200],[110,70,40],[250,240,200],[130,210,170]]);return(x,y)=>{if(y>.12&&y<.95&&Math.abs(x)<.42*(.95-y)/.83)return((Math.floor(x*8)+Math.floor(y*8))&1)?[215,160,90]:[235,185,110];if(hyp(x,y+.1)<.46&&y<.15)return hyp(x+.18,y+.25)<.1?mix(c,1.3):c;return null}},
+'ساعت':()=>{const c=P([[220,60,60],[60,120,220],[60,60,70]]);return(x,y)=>{const r=hyp(x,y);if(r>.75)return null;if(r>.6)return c;if(Math.abs(x)<.05&&y>-.45&&y<.05||Math.abs(y)<.05&&x>0&&x<.3||r<.06)return DK;return W}},
+'هندوانه':()=>(x,y)=>{y-=.1;const r=hyp(x,y+.3);if(y<-.35||r>.85)return null;if(r>.72)return[50,150,70];if(r>.66)return[230,245,220];return[[-.3,0],[.2,-.05],[0,.25],[.35,.2],[-.2,.35]].some(([a,b])=>hyp(x-a,y-b)<.06)?DK:[235,70,80]},
+'پیتزا':()=>(x,y)=>{if(y<-.65||y>.9)return null;if(Math.abs(x)>.6*(.9-y)/1.55)return null;if(y<-.45)return[225,170,90];return[[0,.1],[-.15,.45],[.12,.55],[0,-.2]].some(([a,b])=>hyp(x-a,y-b)<.09)?[200,50,50]:[250,200,70]},
+'کاکتوس':()=>(x,y)=>{if(y>.55&&y<.9&&Math.abs(x)<.42-(y-.55)*.15)return[190,100,60];if(Math.abs(x)<.2&&y>-.7&&y<.6||x>-.5&&x<-.2&&y>-.05&&y<.15||x>-.5&&x<-.35&&y>-.45&&y<.15||x>.2&&x<.5&&y>-.25&&y<-.05||x>.35&&x<.5&&y>-.5&&y<-.05)return x>0&&x<.2?[40,140,70]:[55,170,85];return null},
+'لبخند':()=>(x,y)=>{const r=hyp(x,y);if(r>.72)return null;if(hyp(Math.abs(x)-.25,y+.18)<.09)return DK;if(r>.36&&r<.46&&y>.1)return DK;return[250,215,50]}
+});
+const BNAMES=Object.keys(GEN);
+function sprite(fn){const a=new Float32Array(D),m=[];for(let y=0;y<S;y++)for(let x=0;x<S;x++){const c=fn((x+.5)/16-1,(y+.5)/16-1);m[y*S+x]=c;if(c)a.set([c[0]/255,c[1]/255,c[2]/255,1],(y*S+x)*4)}
+  for(let y=0;y<S;y++)for(let x=0;x<S;x++){const i=y*S+x;if(m[i])continue;if(x&&m[i-1]||x<S-1&&m[i+1]||y&&m[i-S]||y<S-1&&m[i+S])a.set([.1,.1,.16,1],i*4)}return a}
+const BUILT=BNAMES.map(n=>Array.from({length:40},()=>sprite(GEN[n]())));
+// ---------- state ----------
+let NAMES=[...BNAMES],USER=[],step=0,TOTAL=5000,running=false,loss=0,V,opt,sel=-1,mode='free',LASTIDS=null,ZA=new Float32Array(12*Z);
+const KEY='pxai-pro-2';
+const cnt=()=>{const c={};USER.forEach(u=>c[u.n]=(c[u.n]||0)+1);return c};
+const avail=()=>{const c=cnt();return NAMES.filter(n=>BNAMES.includes(n)||c[n]>=2)};
+// ---------- drawing ----------
+function drawF(cv,a,off,snap){cv.width=cv.height=S;const x=cv.getContext('2d'),im=x.createImageData(S,S);
+  for(let p=0;p<S*S;p++){const o=off+p*4;let al=a[o+3];const c=[a[o],a[o+1],a[o+2]].map(v=>Math.min(1,Math.max(0,v)));
+    if(snap){al=al>.5?1:0;for(let k=0;k<3;k++)c[k]=Math.round(c[k]*5)/5}
+    for(let k=0;k<3;k++)im.data[p*4+k]=c[k]*255;im.data[p*4+3]=al*255}
+  x.putImageData(im,0,0)}
+const fig=(par,n)=>Array.from({length:n},()=>{const f=document.createElement('figure'),c=document.createElement('canvas'),t=document.createElement('figcaption');f.append(c,t);par.append(f);return{c,t}});
+const outF=fig($('#out'),12),biF=fig($('#bi'),BNAMES.length);
+biF.forEach((f,i)=>{drawF(f.c,BUILT[i][0],0,false);f.t.textContent=BNAMES[i];f.c.style.cursor='pointer';f.c.onclick=()=>{setMode('req');$('#rq').value=BNAMES[i];request();$('#out').scrollIntoView({behavior:'smooth',block:'center'})}});
+// ---------- model (conditional VAE) ----------
+const cvl=(x,w,b,s)=>tf.relu(tf.conv2d(x,w,s,'same').add(b));
+function init(){const cv=(i,o)=>tf.variable(tf.randomNormal([3,3,i,o],0,Math.sqrt(2/(9*i)))),dn=(i,o)=>tf.variable(tf.randomNormal([i,o],0,Math.sqrt(2/i))),bz=n=>tf.variable(tf.zeros([n]));
+  V={c1:cv(4,8),b1:bz(8),c2:cv(8,16),b2:bz(16),e:dn(1024+CM,H),eb:bz(H),mu:dn(H,Z),mub:bz(Z),lv:dn(H,Z),lvb:bz(Z),d1:dn(Z+CM,H),d1b:bz(H),d2:dn(H,1024),d2b:bz(1024),c3:cv(16,8),b3:bz(8),c4:cv(8,4),b4:bz(4)};
+  opt=tf.train.adam(.003)}
+function enc(x,y){let h=cvl(cvl(x,V.c1,V.b1,2),V.c2,V.b2,2).reshape([-1,1024]);h=tf.relu(tf.concat([h,y],1).matMul(V.e).add(V.eb));return[h.matMul(V.mu).add(V.mub),h.matMul(V.lv).add(V.lvb)]}
+function dec(z,y){let h=tf.relu(tf.concat([z,y],1).matMul(V.d1).add(V.d1b));h=tf.relu(h.matMul(V.d2).add(V.d2b)).reshape([-1,8,8,16]);
+  h=cvl(tf.image.resizeNearestNeighbor(h,[16,16]),V.c3,V.b3,1);h=tf.image.resizeNearestNeighbor(h,[32,32]);return tf.sigmoid(tf.conv2d(h,V.c4,1,'same').add(V.b4))}
+function put(src,dst,off){const f=Math.random()<.5,dx=(Math.random()*5|0)-2,dy=(Math.random()*5|0)-2;
+  for(let y=0;y<S;y++)for(let x=0;x<S;x++){const sx=(f?S-1-x:x)-dx,sy=y-dy;if(sx<0||sx>=S||sy<0||sy>=S)continue;const i=(sy*S+sx)*4,j=off+(y*S+x)*4;dst[j]=src[i];dst[j+1]=src[i+1];dst[j+2]=src[i+2];dst[j+3]=src[i+3]}}
+let BATCH=64;
+function trainStep(){return tf.tidy(()=>{const c=cnt(),uk=USER.filter(u=>c[u.n]>=2),xb=new Float32Array(BATCH*D),ids=[];
+  for(let i=0;i<BATCH;i++){if(uk.length&&Math.random()<.3){const u=P(uk);put(u.f,xb,i*D);ids.push(NAMES.indexOf(u.n))}else{const k=Math.random()*BNAMES.length|0;put(P(BUILT[k]),xb,i*D);ids.push(k)}}
+  const x=tf.tensor4d(xb,[BATCH,S,S,4]),y=tf.cast(tf.oneHot(tf.tensor1d(ids,'int32'),CM),'float32');
+  return opt.minimize(()=>{const[mu,lv]=enc(x,y),z=mu.add(tf.randomNormal(mu.shape).mul(lv.mul(.5).exp())),r=dec(z,y);
+    return r.sub(x).square().sum([1,2,3]).mean().add(mu.square().add(lv.exp()).sub(lv).sub(1).sum(1).mean().mul(.25))},true).dataSync()[0]})}
+// ---------- generate ----------
+function gen(ids,keep){if(!keep)for(let i=0;i<ZA.length;i++){ZA[i]=Math.sqrt(-2*Math.log(Math.random()||1e-9))*Math.cos(6.2832*Math.random())}
+  LASTIDS=ids;const a=tf.tidy(()=>dec(tf.tensor2d(ZA,[12,Z]),tf.cast(tf.oneHot(tf.tensor1d(ids,'int32'),CM),'float32')).dataSync()),sn=$('#snap').checked;
+  outF.forEach((f,i)=>{drawF(f.c,a,i*D,sn);f.t.textContent=NAMES[ids[i]]||''})}
+function request(){const gm=$('#gm');gm.hidden=true;let ids;const av=avail();
+  if(mode==='free')ids=Array.from({length:12},()=>NAMES.indexOf(P(av)));
+  else{const q=$('#rq').value.trim(),n=av.find(v=>v===q)||av.find(v=>q&&(v.includes(q)||q.includes(v)));
+    if(!n){gm.hidden=false;gm.textContent='این اسم را نمی‌شناسم. اسم‌های موجود: '+av.join('، ');return}ids=Array(12).fill(NAMES.indexOf(n))}
+  gen(ids,false)}
+// ---------- training loop ----------
+function ui(){const p=Math.min(100,step/TOTAL*100)+'%';$('#pb').style.width=p;$('#tp').style.width=p;$('#st').textContent=`گام ${step} از ${TOTAL} · خطا ${loss.toFixed(1)} · ${(sps||0).toFixed(1)} گام بر ثانیه`}
+let sps=0,lastPrev=0,lastSave=0;
+let LID=0;function loop(id=++LID){if(!running||id!==LID)return;const t0=performance.now();let n=0;
+  do{loss=trainStep();step++;n++}while(performance.now()-t0<14&&step<TOTAL);
+  sps=sps*.8+(n/((performance.now()-t0)/1000))*.2;ui();
+  if(performance.now()-lastPrev>1500){lastPrev=performance.now();if(LASTIDS)gen(LASTIDS,true)}
+  if(step%250<n)save();
+  if(step>=TOTAL){running=false;$('#tg').textContent='آموزش بیشتر';save();request();return}
+  requestAnimationFrame(()=>loop(id))}
+$('#tg').onclick=()=>{if(running){running=false;$('#tg').textContent='ادامه آموزش';save();return}if(step>=TOTAL)TOTAL+=2000;running=true;$('#tg').textContent='توقف';loop()};
+$('#rs').onclick=()=>{$('#cf').hidden=false;$('#cn').focus()};
+$('#cn').onclick=()=>{$('#cf').hidden=true};
+$('#cy').onclick=()=>{$('#cf').hidden=true;running=false;Object.values(V).forEach(v=>v.dispose());init();step=0;TOTAL=5000;loss=0;ui();$('#tg').textContent='توقف';running=true;loop()};
+// ---------- editor ----------
+const ed=$('#ed'),ex=ed.getContext('2d');let E=new Uint8ClampedArray(D),tool='pen',col=[20,20,30],down=false;
+const PAL=['#14141e','#ffffff','#e03c3c','#ff9a3c','#ffd23c','#3cb44b','#8ee07a','#3c78e0','#78e0f0','#8b5a2b','#f06eaa','#aa46d2','#8c8c96','#5a5a6e','#ffd9b0','#7a3b1d'];
+const h2r=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+PAL.forEach((h,i)=>{const b=document.createElement('button');b.style.background=h;b.setAttribute('aria-label','رنگ '+(i+1));b.setAttribute('aria-pressed',i===0);b.onclick=()=>{col=h2r(h);tool=tool==='era'?'pen':tool;mk();[...$('#pal').children].forEach(x=>x.setAttribute?.('aria-pressed',x===b))};$('#pal').append(b)});
+const cin=document.createElement('input');cin.type='color';cin.value='#14141e';cin.setAttribute('aria-label','رنگ دلخواه');cin.oninput=()=>{col=h2r(cin.value);if(tool==='era')tool='pen';mk()};$('#pal').append(cin);
+function mk(){['pen','era','fil'].forEach(t=>$('#'+t).setAttribute('aria-pressed',t===tool))}
+$('#pen').onclick=()=>{tool='pen';mk()};$('#era').onclick=()=>{tool='era';mk()};$('#fil').onclick=()=>{tool='fil';mk()};
+function paintEd(){ex.putImageData(new ImageData(E,S,S),0,0)}
+function setPx(x,y,c){const i=(y*S+x)*4;E[i]=c?c[0]:0;E[i+1]=c?c[1]:0;E[i+2]=c?c[2]:0;E[i+3]=c?255:0}
+function fill(x,y){const t=E.slice((y*S+x)*4,(y*S+x)*4+4),n=tool==='fil'?col:null,st=[[x,y]],eq=i=>E[i]===t[0]&&E[i+1]===t[1]&&E[i+2]===t[2]&&E[i+3]===t[3];
+  if(n&&t[3]===255&&t[0]===n[0]&&t[1]===n[1]&&t[2]===n[2])return;
+  while(st.length){const[a,b]=st.pop();if(a<0||b<0||a>=S||b>=S||!eq((b*S+a)*4))continue;setPx(a,b,n);st.push([a+1,b],[a-1,b],[a,b+1],[a,b-1])}}
+function cell(e){const r=ed.getBoundingClientRect();return[Math.floor((e.clientX-r.left)/r.width*S),Math.floor((e.clientY-r.top)/r.height*S)]}
+function paint(e){const[x,y]=cell(e);if(x<0||y<0||x>=S||y>=S)return;if(tool==='fil')fill(x,y);else setPx(x,y,tool==='pen'?col:null);paintEd()}
+ed.onpointerdown=e=>{down=true;ed.setPointerCapture(e.pointerId);paint(e)};ed.onpointermove=e=>{if(down&&tool!=='fil')paint(e)};ed.onpointerup=ed.onpointercancel=()=>{down=false};
+$('#cl').onclick=()=>{E=new Uint8ClampedArray(D);sel=-1;$('#delrow').hidden=true;paintEd()};
+// ---------- user samples ----------
+function f32(b){const f=new Float32Array(D);for(let i=0;i<D;i++)f[i]=b[i]/255;return f}
+function renderUser(){const g=$('#ul');g.innerHTML='';const c=cnt();
+  USER.forEach((u,i)=>{const f=document.createElement('figure'),cv=document.createElement('canvas'),t=document.createElement('figcaption');cv.style.cursor='pointer';cv.style.outline=i===sel?'3px solid var(--accent)':'none';
+    drawF(cv,u.f,0,false);t.textContent=u.n;f.append(cv,t);cv.onclick=()=>{sel=i;E=new Uint8ClampedArray(u.b);$('#nm').value=u.n;$('#delrow').hidden=false;paintEd();renderUser()};g.append(f)});
+  const low=Object.keys(c).filter(n=>c[n]<2);$('#sm').textContent=low.length?'این اسم‌ها هنوز یک نمونه دارند و در آموزش وارد نمی‌شوند: '+low.join('، '):'برای هر اسم حداقل ۲ نمونه بکشید، وگرنه در آموزش وارد نمی‌شود.';
+  $('#dl').innerHTML=avail().map(n=>`<option value="${n}">`).join('')}
+$('#sv').onclick=()=>{const n=$('#nm').value.trim().slice(0,20),m=$('#sm');if(!n){m.textContent='اول اسم نقاشی را بنویسید.';return}
+  if(!E.some((v,i)=>i%4===3&&v)){m.textContent='بوم خالی است.';return}
+  if(!NAMES.includes(n)){if(NAMES.length>=CM){m.textContent='تعداد اسم‌ها به سقف رسید.';return}NAMES.push(n)}
+  const b=new Uint8ClampedArray(E);if(sel>=0&&USER[sel])USER[sel]={n,b,f:f32(b)};else USER.push({n,b,f:f32(b)});
+  sel=-1;$('#delrow').hidden=true;E=new Uint8ClampedArray(D);paintEd();renderUser();save()};
+$('#del').onclick=()=>{if(sel>=0)USER.splice(sel,1);sel=-1;$('#delrow').hidden=true;E=new Uint8ClampedArray(D);paintEd();renderUser();save()};
+// ---------- save / load ----------
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+function pack(){const w={};for(const k in V){const d=V[k].dataSync();let m=0;for(const v of d)m=Math.max(m,Math.abs(v));const s=m/32767||1;w[k]={s,d:b64(new Uint8Array(Int16Array.from(d,v=>Math.round(v/s)).buffer))}}
+  return JSON.stringify({v:2,step,names:NAMES,w,users:USER.map(u=>({n:u.n,d:b64(new Uint8Array(u.b.buffer))}))})}
+function unpack(t){const M=JSON.parse(t);if(M.v!==2)throw 0;NAMES=M.names;step=M.step||0;TOTAL=Math.max(TOTAL,step);
+  for(const k in V){const q=M.w[k],i16=new Int16Array(unb64(q.d).buffer);V[k].assign(tf.tensor(Float32Array.from(i16,v=>v*q.s),V[k].shape))}
+  USER=M.users.map(u=>{const b=new Uint8ClampedArray(unb64(u.d));return{n:u.n,b,f:f32(b)}});renderUser();ui()}
+function save(){try{localStorage.setItem(KEY,pack())}catch(e){}}
+$('#ex').onclick=async()=>{const m=$('#mm');try{const d=await(window.claude&&claude.use?claude.use('downloads'):null);
+  if(!d){m.textContent='ذخیره فایل در این نمایش ممکن نیست؛ از «کپی متن» استفاده کنید.';return}await d.save({filename:'pixel-model.json',data:pack()});m.textContent='فایل ذخیره شد.'}catch(e){m.textContent='ذخیره انجام نشد؛ از «کپی متن» استفاده کنید.'}};
+$('#cp').onclick=async()=>{const t=pack(),m=$('#mm');$('#tx').value=t;try{await navigator.clipboard.writeText(t);m.textContent='متن کپی شد.'}catch(e){$('#tx').select();m.textContent='متن در کادر بالا آمد؛ آن را دستی کپی کنید.'}};
+function imp(t){try{running=false;unpack(t);$('#tg').textContent='ادامه آموزش';$('#mm').textContent='مدل بارگذاری شد.';request();save()}catch(e){$('#mm').textContent='این فایل یا متن مدل معتبر نیست.'}}
+$('#up').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>imp(r.result);r.readAsText(f)};
+$('#im').onclick=()=>imp($('#tx').value.trim());
+// ---------- ui wiring ----------
+function setMode(m){mode=m;$('#mf').setAttribute('aria-pressed',m==='free');$('#mr').setAttribute('aria-pressed',m==='req');$('#rqrow').hidden=m==='free'}
+function tab(t){document.querySelectorAll('.card').forEach(c=>c.classList.toggle('on',c.dataset.tab===t));document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));scrollTo(0,0)}
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+$('#mf').onclick=()=>setMode('free');$('#mr').onclick=()=>setMode('req');$('#gn').onclick=request;$('#snap').onchange=()=>LASTIDS&&gen(LASTIDS,true);
+$('#rq').onkeydown=e=>{if(e.key==='Enter')request()};
+(async()=>{
+  if(typeof tf==='undefined'){$('#be').textContent='بارگذاری TensorFlow.js ناموفق بود';return}
+  let ok=false;try{ok=await tf.setBackend('webgl')}catch(e){}if(!ok)await tf.setBackend('cpu');await tf.ready();
+  const gpu=tf.getBackend()==='webgl';BATCH=gpu?64:24;$('#be').textContent=gpu?'اجرا روی GPU (WebGL)':'اجرا روی CPU (کند)';
+  init();paintEd();renderUser();let saved=null;try{saved=localStorage.getItem(KEY)}catch(e){}
+  if(saved){try{unpack(saved);$('#tg').textContent='ادامه آموزش';request();return}catch(e){}}
+  ui();running=true;loop();request();
+})();
+</script>
+</body>
+</html>
